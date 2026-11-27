@@ -1,0 +1,119 @@
+.game-fullscreen-layout { min-width: 0; }
+.game-fullscreen-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  flex: none; margin-left: auto; min-height: 40px; padding: 8px 12px;
+  border: 1px solid rgba(201, 162, 74, .45); border-radius: 6px;
+  background: #17191a; color: #efe6d2; cursor: pointer; font: inherit;
+  transition: background .18s ease, color .18s ease;
+}
+.game-fullscreen-toggle:hover { background: #28251c; color: #e9c46a; }
+.game-fullscreen-toggle:focus-visible { outline: 2px solid #c9a24a; outline-offset: 2px; }
+.jr-game-bar { margin-bottom: 12px; border-radius: 12px; }
+.rl-details > summary { display: none; }
+
+body[data-game-fullscreen] .topbar,
+body[data-game-fullscreen] .sidebar,
+body[data-game-fullscreen] .scrim,
+body[data-game-fullscreen] .chat-fab,
+body[data-game-fullscreen] .content > :not(.game-fullscreen-layout) { display: none !important; }
+body[data-game-fullscreen] .frame { display: block; margin: 0; padding: 0; }
+body[data-game-fullscreen] .content { margin: 0; padding: 0; max-width: none; }
+
+.game-fullscreen-layout.is-fullscreen {
+  position: fixed; inset: 0; z-index: 9999; width: 100%; height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow: auto; overscroll-behavior: contain; background: #080a08;
+  color: #efe6d2; isolation: isolate;
+}
+.game-fullscreen-layout::backdrop { background: #080a08; }
+.is-fullscreen > .game-layout {
+  height: 100%; min-height: 0; grid-template-columns: minmax(0, 1fr) clamp(240px, 20vw, 330px);
+  gap: 0; align-items: stretch;
+}
+.is-fullscreen .game { border-radius: 0; border: 0; min-width: 0; min-height: 0; }
+.is-fullscreen .game-bar {
+  gap: 6px 16px; padding: 10px 16px; min-width: 0;
+  border-bottom: 1px solid rgba(201,162,74,.25);
+}
+.is-fullscreen .game-bar .gb-muted { display: none; }
+.is-fullscreen .game-bar .gb-item { white-space: nowrap; }
+.is-fullscreen .game-bar .gb-title { font-size: clamp(12px, 1.1vw, 16px); }
+.is-fullscreen .side {
+  position: static; min-height: 0; overflow: auto; border-radius: 0;
+  border-width: 0 0 0 1px; scrollbar-width: thin;
+}
+
+/* Rows reserve real space for controls: the wheel never sits underneath them.
+   Container query units follow the actual stage, including wrapped header height. */
+.roulette-fullscreen.is-fullscreen { overflow: hidden; }
+.roulette-fullscreen.is-fullscreen .game {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) clamp(220px, 32dvh, 340px);
+}
+.roulette-fullscreen.is-fullscreen .stage {
+  height: auto; min-height: 0; container-type: size;
+  background: radial-gradient(ellipse at 50% 52%, rgba(201,162,74,.1), transparent 65%),
+    radial-gradient(ellipse at 50% 80%, rgba(93,196,93,.07), transparent 70%), #080a08;
+}
+.roulette-fullscreen.is-fullscreen .wheel-video {
+  inset: auto; left: 50%; top: calc(50% + 14px); transform: translate(-50%, -50%);
+  width: max(0px, min(calc(100cqw - 24px), calc(100cqh - 100px), 900px));
+  aspect-ratio: 1; background: transparent;
+}
+.roulette-fullscreen.is-fullscreen .wheel-video video { object-fit: contain; mask-image: none; -webkit-mask-image: none; }
+.roulette-fullscreen.is-fullscreen .board {
+  min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 10px 16px;
+  border-top: 1px solid rgba(201,162,74,.2); scrollbar-width: thin;
+}
+.roulette-fullscreen.is-fullscreen .board-controls { margin-bottom: 4px; gap: 8px 16px; }
+.roulette-fullscreen.is-fullscreen .chips { gap: 10px; }
+.roulette-fullscreen.is-fullscreen .chip-svg { width: 48px; height: auto; }
+.roulette-fullscreen.is-fullscreen .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.roulette-fullscreen.is-fullscreen .actions button { height: 38px; font-size: 13px; }
+.roulette-fullscreen.is-fullscreen .bt-grid { grid-template-rows: repeat(3, 44px) 36px 36px; }
+.roulette-fullscreen.is-fullscreen .bt-cell { font-size: 22px; }
+.roulette-fullscreen.is-fullscreen .bt-out { font-size: 13px; }
+.roulette-fullscreen.is-fullscreen .rl-status { top: 34px; }
+.roulette-fullscreen.is-fullscreen .win-badge { top: 68px; }
+.roulette-fullscreen.is-fullscreen .rl-lucky { bottom: 4px; }
+
+/* Other games retain their own aspect ratios and scroll when controls need room. */
+.sweet-fullscreen.is-fullscreen .sb-game { overflow: auto; }
+.sweet-fullscreen.is-fullscreen .sb-frame { max-width: min(780px, calc((100dvh - 310px) * 1.2)); }
+.jet-fullscreen.is-fullscreen { padding: 12px; }
+.jet-fullscreen.is-fullscreen .jr { min-height: 100%; }
+.jet-fullscreen.is-fullscreen .jr-stage { height: clamp(320px, calc(100dvh - 330px), 780px); }
+.jet-fullscreen.is-fullscreen .jr-live { max-height: calc(100dvh - 90px); overflow: auto; }
+
+@media (max-width: 1100px) {
+  .is-fullscreen > .game-layout { grid-template-columns: minmax(0, 1fr); }
+  .roulette-fullscreen.is-fullscreen > .game-layout { grid-template-rows: minmax(0, 1fr) auto; }
+  .roulette-fullscreen.is-fullscreen .rl-details { max-height: 26dvh; padding: 0 12px; border-top: 1px solid rgba(201,162,74,.25); }
+  .roulette-fullscreen.is-fullscreen .rl-details > summary {
+    display: list-item; padding: 12px 4px; cursor: pointer; color: #c9a24a;
+    position: sticky; top: 0; z-index: 2; background: #17171a;
+  }
+  .sweet-fullscreen.is-fullscreen .side { display: none; }
+}
+@media (max-width: 760px) {
+  .game-fullscreen-toggle { padding: 8px; }
+  .game-fullscreen-toggle span { display: none; }
+  .is-fullscreen .game-bar { gap: 6px 10px; padding: 8px 10px; }
+  .is-fullscreen .game-bar .gb-title { flex: 1 0 calc(100% - 130px); }
+  .is-fullscreen .game-bar .game-fullscreen-toggle { order: -1; margin-left: 0; }
+  .is-fullscreen .game-bar .live-pill { order: -3; }
+  .is-fullscreen .game-bar .gb-title { order: -2; }
+  .is-fullscreen .game-bar .gb-item { font-size: 12px; }
+  .roulette-fullscreen.is-fullscreen .game { grid-template-rows: auto minmax(0, 1fr) clamp(210px, 34dvh, 310px); }
+  .roulette-fullscreen.is-fullscreen .board { padding: 6px 10px; }
+  .roulette-fullscreen.is-fullscreen .board-controls { gap: 4px; }
+  .roulette-fullscreen.is-fullscreen .actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .roulette-fullscreen.is-fullscreen .bt-wrap.is-vertical .bt-grid {
+    grid-template-columns: 46px 46px repeat(3, 1fr); grid-template-rows: 52px repeat(12, 46px) 46px;
+  }
+  .roulette-fullscreen.is-fullscreen .rl-details { max-height: 22dvh; }
+  .sweet-fullscreen.is-fullscreen .sb-frame { max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-fullscreen-toggle, .is-fullscreen .wheel-video { transition: none; }
+  .is-fullscreen .rl-gold, .is-fullscreen .chip-btn { animation: none; transition: none; }
+}

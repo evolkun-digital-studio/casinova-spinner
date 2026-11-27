@@ -1,0 +1,331 @@
+/* =====================================================================
+   Lucky Roulette: live-casino look, board-first layout.
+   Scoped to .rl so the header, sidebar and Sweet Burst keep Casinova's neon style.
+   Charcoal + gold, cream type. No neon, no glow, no pulsing.
+   Order inside .game: compact wheel stage → chip row + controls → large board.
+   ===================================================================== */
+@keyframes popIn { from { transform: scale(0.2); opacity: 0; } }
+
+/* ---- flat poker chips (components/Chip.tsx), shared ---- */
+.chip-svg { display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); }
+
+.rl {
+  --rl-bg: #0f0f10;
+  --rl-panel: #17171a;
+  --rl-panel-2: #1f1f23;
+  --rl-btn: #1c1c1f;
+  --rl-line: rgba(255, 255, 255, 0.08);
+  --rl-gold: #c9a24a;
+  --rl-cream: #efe6d2;
+  --rl-muted: #9a9387;
+  --rl-win: #6fbf73;
+  --rl-red: #b3122e;
+  --rl-black: #151515;
+}
+.rl :focus-visible { outline: 2px solid var(--rl-cream); outline-offset: 2px; }
+.rl .game, .rl .side { color: var(--rl-cream); font-family: var(--font-board); }
+.rl .game *, .rl .side * { text-shadow: none !important; }
+.rl .tabnum, .rl .gb-item b, .rl .pot b, .rl .bf-amt, .rl .rn, .rl .bt-num, .rl .bt-zero,
+.rl .rl-recent, .rl .win-badge, .rl .balls small, .rl .split {
+  font-family: var(--font-num); font-variant-numeric: tabular-nums;
+}
+
+/* ---- frame + top bar ---- */
+.rl .game { background: var(--rl-bg); border: 1px solid var(--rl-line); box-shadow: none; }
+.rl .game-bar { background: var(--rl-panel); border-bottom: 1px solid var(--rl-line); }
+.rl .live-pill { background: #a3182b; border-radius: 3px; font-family: var(--font-board); font-weight: 700; letter-spacing: 0.12em; }
+.rl .live-pill i { animation: none; }
+.rl .gb-title { color: var(--rl-cream); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; font-size: 15px; }
+.rl .gb-item { color: var(--rl-muted); }
+.rl .gb-item b { color: var(--rl-cream); font-weight: 500; }
+
+/* ---- compact wheel stage (Wheel3D fits itself to this box) ---- */
+.rl .stage { height: 300px; background: var(--rl-bg); }
+.rl .wheel-video { background: transparent; }
+.rl .stage *, .rl .stage *::before, .rl .stage *::after { box-shadow: none !important; }
+
+/* overlay zones, top to bottom: progress 0–4 · results 4–30 · status 34–58 · badge 64–116 · bottom: lucky / win */
+.rl-progress { position: absolute; top: 0; left: 0; right: 0; height: 4px; z-index: 5; background: rgba(239, 230, 210, 0.12); }
+.rl-progress i { display: block; height: 100%; background: var(--rl-cream); transform-origin: left center; transition: transform 0.1s linear; }
+
+.rl-recent {
+  position: absolute; top: 4px; left: 0; right: 0; z-index: 4; list-style: none;
+  display: flex; align-items: center; height: 26px; padding: 0 10px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(10, 10, 11, 0.8), rgba(10, 10, 11, 0.45));
+  font-size: 13px; font-weight: 500;
+}
+.rl-rn { flex: none; padding: 0 8px; line-height: 18px; border-left: 1px solid rgba(239, 230, 210, 0.18); }
+.rl-rn:first-child { border-left: 0; }
+.rl-rn.rl-red { color: #e0475c; }
+.rl-rn.rl-black { color: #f4f1ea; }
+.rl-rn.rl-green { color: #3fae6a; }
+.rl-rn:nth-child(n + 9) { opacity: 0.6; }
+.rl-rn.is-new { border: 1px solid var(--rl-gold); border-radius: 2px; margin-right: 4px; }
+.rl-rn.is-new + .rl-rn { border-left: 0; }
+
+.rl-status {
+  position: absolute; top: 34px; left: 50%; transform: translateX(-50%); z-index: 4; white-space: nowrap;
+  padding: 5px 14px; border-radius: 3px; background: rgba(10, 10, 11, 0.74);
+  font-family: var(--font-board); font-weight: 500; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--rl-cream); font-variant-numeric: tabular-nums;
+}
+.rl-status.is-spinning { color: var(--rl-gold); }
+.rl-status.is-result {
+  font-weight: 600; letter-spacing: 0.18em; border-radius: 0;
+  background: rgba(10, 7, 5, 0.7);
+  border-top: 1px solid rgba(233, 196, 106, 0.4); border-bottom: 1px solid rgba(233, 196, 106, 0.4);
+}
+
+/* result badge: coloured box, thin gold border, neighbours at half opacity */
+.rl .win-badge {
+  position: absolute; top: 64px; left: 50%; transform: translateX(-50%); z-index: 4;
+  display: flex; align-items: center; gap: 10px; animation: rlFade 0.3s ease-out;
+}
+/* fill stays red/black/green; the 2px border is the gold gradient (padding-box / border-box layers) */
+.rl .wb-num {
+  --wb-fill: #151515;
+  position: relative; min-width: 64px; padding: 3px 10px 4px; text-align: center;
+  font-size: 40px; font-weight: 500; line-height: 1; color: #fff;
+  border: 2px solid transparent; border-radius: 4px;
+  background:
+    linear-gradient(var(--wb-fill), var(--wb-fill)) padding-box,
+    linear-gradient(180deg, #fff1c1 0%, #e9c46a 45%, #b8862b 75%, #f3d98b 100%) border-box;
+}
+.rl .stage .wb-num {
+  box-shadow: 0 0 18px rgba(233, 196, 106, 0.25), 0 6px 16px rgba(0, 0, 0, 0.5) !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55) !important;
+}
+.rl .wb-red { --wb-fill: var(--rl-red); }
+.rl .wb-black { --wb-fill: var(--rl-black); }
+.rl .wb-green { --wb-fill: #0e6a3a; }
+/* neighbours: gold at 55% opacity, 60% of the badge size */
+.rl .wb-side { font-size: 24px; font-weight: 500; opacity: 0.55; }
+.rl .wb-num em {
+  position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); font-style: normal; white-space: nowrap;
+  font-family: var(--font-board); font-weight: 700; font-size: 11px; line-height: 1.4; color: #1a1408;
+  background: var(--rl-gold); padding: 0 7px; border-radius: 999px;
+}
+@keyframes rlFade { from { opacity: 0; } }
+
+/* lucky numbers: 34px flat gold capsules, shown while the ball spins */
+.rl-lucky { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 4; display: flex; gap: 8px; }
+.rl-capsule {
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 4px; border-radius: 999px;
+  background: var(--rl-gold); color: #1a1408; animation: rlFade 0.3s ease-out both;
+}
+.rl-capsule:nth-child(2) { animation-delay: 0.15s; }
+.rl-capsule:nth-child(3) { animation-delay: 0.3s; }
+.rl-capsule b {
+  min-width: 26px; height: 26px; display: grid; place-items: center; border-radius: 999px; padding: 0 5px;
+  background: #1a1408; color: var(--rl-cream); font-family: var(--font-num); font-weight: 500; font-size: 14px;
+}
+.rl-capsule em { font-style: normal; font-family: var(--font-board); font-weight: 700; font-size: 15px; }
+
+/* YOU WIN: bottom of the stage, dark translucent panel, cream small caps, gold amount */
+.rl .winburst {
+  position: absolute; left: 50%; top: auto; bottom: 10px; z-index: 6; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 0; pointer-events: none; text-align: center;
+  min-width: 200px; padding: 6px 26px 8px; border-radius: 4px;
+  background: rgba(12, 12, 13, 0.86); border: 1px solid rgba(201, 162, 74, 0.45);
+  font-family: var(--font-board); animation: rlWinIn 0.3s ease-out both;
+}
+@keyframes rlWinIn { from { transform: translate(-50%, 10px); opacity: 0; } }
+.rl .winburst.wbx-leave { animation: rlWinOut 0.6s ease-in forwards; }
+@keyframes rlWinOut { to { transform: translate(-50%, -12px); opacity: 0; } }
+.rl .wbx-you { font-variant: all-small-caps; font-weight: 600; font-size: 16px; letter-spacing: 0.14em; line-height: 1.2; }
+.rl .winburst .wbx-amt { font-family: var(--font-board); font-weight: 700; font-size: 32px; line-height: 1.05; }
+.rl .you-lose {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 4; white-space: nowrap;
+  padding: 6px 14px; border-radius: 3px; background: rgba(10, 10, 11, 0.74);
+  font-weight: 500; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rl-muted);
+  animation: rlFade 0.3s ease-out 0.6s both;
+}
+
+/* ---- shared gold text: winning strip, neighbours, YOU WIN label + amount ----
+   Two background layers clipped to the glyphs: a light band (200% wide, swept once on mount)
+   over the gold gradient. Soft warm drop-shadow, never neon. */
+.rl .rl-gold {
+  display: inline-block; color: transparent;
+  background-image:
+    linear-gradient(100deg, rgba(255, 250, 230, 0) 40%, rgba(255, 250, 230, 0.85) 50%, rgba(255, 250, 230, 0) 60%),
+    linear-gradient(180deg, #fff1c1 0%, #e9c46a 45%, #b8862b 75%, #f3d98b 100%);
+  background-size: 200% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: -20% 0, 0 0;
+  -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(0 0 6px rgba(233, 196, 106, 0.35)) drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6));
+  animation: rlShimmer 1.4s ease-out 0.15s 1 both;
+}
+/* band starts off the left edge and ends off the right edge, then stays there */
+@keyframes rlShimmer {
+  from { background-position: 120% 0, 0 0; }
+  to { background-position: -20% 0, 0 0; }
+}
+
+/* ---- chip row + controls ---- */
+/* same background and no divider, so stage and board read as one panel */
+.rl .board { padding: 20px; background: var(--rl-bg); border-top: 0; container-type: inline-size; }
+.rl .board-controls {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 16px; margin-bottom: 16px;
+}
+/* top padding leaves room for the selected chip's 8px lift */
+.rl .chips { display: flex; flex-wrap: nowrap; gap: 12px; padding-top: 10px; }
+.rl .actions { display: grid; grid-template-columns: repeat(2, auto); gap: 8px; }
+@container (min-width: 900px) {
+  .rl .actions { grid-template-columns: repeat(4, auto); }
+}
+.rl .actions button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 48px; padding: 0 12px; border-radius: 4px; white-space: nowrap;
+  font-family: var(--font-board); font-weight: 600; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase;
+  background: var(--rl-btn); border: 1px solid var(--rl-line); color: var(--rl-cream);
+}
+.rl .actions button:hover:not(:disabled) { border-color: var(--rl-gold); color: var(--rl-gold); }
+.rl .act-ico { font-size: 14px; opacity: 0.8; }
+.rl .toast {
+  background: var(--rl-panel); border: 1px solid var(--rl-gold); color: var(--rl-cream); border-radius: 4px;
+  font-family: var(--font-board); font-weight: 500;
+}
+
+/* chip selector: selected chip lifts 8px with a thin cream outline, no glow */
+.chip-btn {
+  position: relative; flex: none; display: grid; place-items: center; padding: 0; border-radius: 50%;
+  background: none; border: 0; cursor: pointer; transition: transform 0.15s ease, opacity 0.2s;
+}
+.chip-btn:hover:not(:disabled) { transform: translateY(-2px); }
+.chip-btn.is-on { transform: translateY(-8px); }
+.chip-btn.is-on .chip-svg { outline: 1px solid #efe6d2; outline-offset: 2px; border-radius: 50%; }
+.chip-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ---- betting table: felt inside a wood rail, scales with the panel ---- */
+.bt-wrap { padding-top: 12px; }
+.bt-rail { min-width: 0; padding: 8px; border-radius: 10px; background: linear-gradient(180deg, #3a2416, #1e120a); }
+.bt-grid {
+  position: relative; display: grid; gap: 0; padding: 6px; border: 1px solid #c9a24a; border-radius: 5px;
+  grid-template-columns: 1.2fr repeat(12, 1fr) 1.2fr; grid-template-rows: repeat(3, 72px) 56px 56px;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E"),
+    #0d4a2f;
+  transition: filter 0.3s;
+}
+.bt-grid.is-locked { filter: brightness(0.85); }
+.bt-cell {
+  position: relative; min-width: 0; display: grid; place-items: center; border: 0; border-radius: 0;
+  /* 1.5px cream lines: neighbouring outlines overlap into a single line */
+  outline: 1.5px solid rgba(239, 230, 210, 0.85); outline-offset: -0.75px;
+  background: transparent; color: #efe6d2;
+  font-family: var(--font-num); font-weight: 500; font-size: 28px;
+}
+.bt-cell:hover:not(:disabled) { background-image: linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08)); }
+.bt-num.bt-red { background-color: #b3122e; }
+.bt-num.bt-black { background-color: #151515; }
+.bt-cell.bt-zero { background-color: transparent; border-radius: 100% 0 0 100% / 50% 0 0 50%; }
+.bt-out { font-family: var(--font-board); font-weight: 600; font-size: 16px; text-transform: uppercase; letter-spacing: 0.06em; }
+.bt-dozen sup { font-size: 0.6em; vertical-align: 0.6em; margin-right: 1px; text-transform: lowercase; letter-spacing: 0; }
+.bt-cell.bt-col { font-size: 14px; letter-spacing: 0.04em; white-space: nowrap; }
+.bt-blank { background: transparent; }
+.diamond { display: block; width: 34px; height: 20px; overflow: visible; }
+.diamond path { stroke: rgba(239, 230, 210, 0.7); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.diamond-red path { fill: #b3122e; }
+.diamond-black path { fill: #151515; }
+
+/* results on the table */
+.bt-cell.is-hit:not(.bt-num):not(.bt-zero) { background-color: rgba(239, 230, 210, 0.1); }
+.bt-cell.is-win { z-index: 2; }
+.bt-cell.is-win::after {
+  content: ""; position: absolute; inset: 0; border: 2px solid #c9a24a; border-radius: inherit; pointer-events: none;
+}
+.bt-dolly {
+  position: absolute; top: -10px; left: 50%; width: 18px; height: 23px; margin-left: -9px; z-index: 4;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.5));
+}
+.bt-cell.is-lucky { z-index: 1; }
+.lucky-tag {
+  position: absolute; top: 3px; right: 3px; z-index: 4; line-height: 1; padding: 2px 5px; border-radius: 999px;
+  font-family: var(--font-board); font-weight: 700; font-size: 10px; color: #1a1408; background: #c9a24a;
+}
+
+/* chips on the table: 2px-offset stacks; losers fade, winners stay with +payout */
+.bet-chip {
+  position: absolute; top: 50%; left: 50%; z-index: 3; pointer-events: none;
+  display: grid; justify-items: center; transform: translate(-50%, -50%);
+  animation: chipDrop 0.2s ease-out; transition: opacity 0.4s ease;
+}
+@keyframes chipDrop { from { transform: translate(-50%, -50%) scale(1.25); } }
+.bet-chip.is-lost { opacity: 0; }
+.chip-stack { position: relative; display: block; }
+.chip-layer { position: absolute; left: 0; bottom: 0; }
+.chip-payout {
+  position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: -4px; white-space: nowrap;
+  font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 500; font-size: 11px; line-height: 1;
+  padding: 2px 5px; border-radius: 3px; color: #efe6d2; background: rgba(10, 10, 11, 0.85);
+}
+
+/* vertical (mobile) table: 46px side columns, number columns share the rest */
+.bt-wrap.is-vertical .bt-rail { padding: 6px; }
+.bt-wrap.is-vertical .bt-grid { grid-template-columns: 46px 46px repeat(3, 1fr); grid-template-rows: 52px repeat(12, 46px) 46px; }
+.bt-wrap.is-vertical .bt-cell { font-size: 20px; }
+.bt-wrap.is-vertical .bt-cell.bt-zero { border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+.bt-wrap.is-vertical .bt-out { font-size: 13px; }
+.bt-wrap.is-vertical .bt-cell.bt-col { font-size: 11px; }
+.bt-vert { writing-mode: vertical-rl; transform: rotate(180deg); }
+.bt-wrap.is-vertical .diamond { width: 22px; height: 13px; transform: rotate(90deg); }
+
+/* ---- side panel: charcoal + gold ---- */
+.rl .side { background: var(--rl-panel); border: 1px solid var(--rl-line); }
+.rl .tabs { background: var(--rl-bg); border: 1px solid var(--rl-line); }
+.rl .tabs button { color: var(--rl-muted); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; font-size: 13px; }
+.rl .tabs button.on { background: var(--rl-panel-2); color: var(--rl-gold); }
+.rl .pot { background: var(--rl-bg); border: 1px solid var(--rl-line); color: var(--rl-muted); }
+.rl .pot b { color: var(--rl-gold); font-weight: 500; }
+.rl .bet-feed li { background: var(--rl-bg); border: 1px solid var(--rl-line); }
+.rl .bet-feed li.won { background: var(--rl-bg); }
+.rl .bf-avatar {
+  background: #2a2a2e; color: var(--rl-cream);
+  font-family: var(--font-board); font-weight: 700; font-size: 12px; letter-spacing: 0.04em;
+}
+.rl .bf-name { color: var(--rl-cream); font-weight: 500; }
+.rl .bf-name small { color: var(--rl-muted); }
+.rl .bf-amt { color: var(--rl-cream); font-weight: 500; }
+.rl .won .bf-amt { color: var(--rl-win); }
+.rl .stats h4 { color: var(--rl-gold); font-weight: 500; }
+.rl .split { font-weight: 500; }
+.rl .s-red { background: var(--rl-red); }
+.rl .s-black { background: #2a2a2e; }
+.rl .s-green { background: #0e6a3a; }
+.rl .split.alt span:first-child { background: #2a2a2e; }
+.rl .split.alt span:last-child { background: #222225; }
+.rl .rn { border-radius: 3px; font-weight: 500; border-color: var(--rl-line); }
+.rl .rn-red { background: var(--rl-red); }
+.rl .rn-black { background: var(--rl-black); }
+.rl .rn-green { background: #0e6a3a; }
+.rl .balls small { color: var(--rl-muted); font-weight: 500; }
+.rl .side-note { color: var(--rl-muted); }
+
+/* ---- tablet ---- */
+@media (max-width: 1023px) {
+  .rl .stage { height: 260px; }
+}
+
+/* ---- mobile ---- */
+@media (max-width: 760px) {
+  .rl .stage { height: 210px; }
+  .rl .board { padding: 12px; }
+  .rl .board-controls { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 8px; margin-bottom: 12px; }
+  /* chips scroll sideways instead of wrapping */
+  .rl .chips {
+    overflow-x: auto; padding: 10px 2px 4px; margin: 0 -2px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .rl .chips::-webkit-scrollbar { display: none; }
+  .chip-btn .chip-svg { width: 52px; height: auto; }
+  .rl .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  .rl .actions button { padding: 0 4px; letter-spacing: 0.03em; }
+  .rl .act-ico { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rl-progress i, .bet-chip { transition: none; }
+  .rl-capsule, .rl .winburst, .rl .win-badge, .bet-chip { animation: none; }
+  .rl .rl-gold { animation: none; background-image: linear-gradient(180deg, #fff1c1 0%, #e9c46a 45%, #b8862b 75%, #f3d98b 100%); background-size: 100% 100%; }
+}
