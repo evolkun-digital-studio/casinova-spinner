@@ -232,6 +232,22 @@ button:disabled { cursor: not-allowed; }
 .tc-body b { display: block; font-size: 16px; }
 .tc-body small { color: var(--muted); font-size: 13px; }
 
+/* Casinova originals: lobby game cards (Mines, Jet Rush, Sweet Burst) */
+.featured { margin-bottom: 34px; }
+.fg-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.fg-card { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; border-radius: 16px; overflow: hidden; background: #0a0f0b; border: 1px solid var(--line-2); transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
+.fg-card:hover { transform: translateY(-4px); border-color: var(--neon); box-shadow: 0 0 22px rgba(125, 255, 58, 0.2); }
+.fg-art { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; background: radial-gradient(circle at 50% 60%, rgba(125, 255, 58, 0.12), transparent 65%), linear-gradient(180deg, #111, #070907); }
+.fg-art > svg { width: 38%; height: auto; filter: drop-shadow(0 0 14px rgba(125, 255, 58, 0.3)); }
+.fg-art { overflow: hidden; }
+.fg-art .mn-thumb { width: min(44%, 150px); }
+.fg-art .pk-thumb { width: min(62%, 210px); height: auto; filter: drop-shadow(0 0 12px rgba(125, 255, 58, 0.2)); }
+.fg-tag { position: absolute; top: 10px; left: 10px; padding: 3px 9px; border-radius: 8px; background: var(--neon-grad); color: #071006; font-size: 11px; font-weight: 900; letter-spacing: 0.08em; }
+.fg-body { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; }
+.fg-body b { display: block; font-size: 17px; }
+.fg-body small { color: var(--muted); font-size: 13px; }
+.fg-play { flex: none; display: inline-grid; place-items: center; height: 38px; padding: 0 20px; font-size: 15px; }
+
 .how { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; margin-top: 40px; padding: 26px; border-radius: 18px; background: #0a0f0b; border: 1px solid var(--line-2); }
 .how h3 { font-size: 22px; margin-bottom: 10px; }
 .how p { color: var(--muted); line-height: 1.65; }
@@ -292,6 +308,7 @@ button:disabled { cursor: not-allowed; }
   .rt { font-size: 12px; }
   .tables { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .how { grid-template-columns: 1fr; padding: 18px; }
+  .fg-list { grid-template-columns: 1fr; gap: 12px; }
   .chat-fab { width: 52px; height: 52px; right: 14px; bottom: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {

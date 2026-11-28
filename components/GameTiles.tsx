@@ -8,6 +8,8 @@ const TILES = [
   { label: "Lobby", kind: "pad", href: "#" },
   { label: "Roulette", kind: "roulette", href: "/" },
   { label: "Sweet Burst", kind: "candy", href: "/candy" },
+  { label: "Mines", kind: "mines", href: "/games/mines" },
+  { label: "Plinko", kind: "plinko", href: "/games/plinko" },
   { label: "Slots", kind: "slots", href: "#" },
   { label: "Crash Games", kind: "crash", href: "/jet-rush" },
   { label: "Live Casino", kind: "live", href: "#" },

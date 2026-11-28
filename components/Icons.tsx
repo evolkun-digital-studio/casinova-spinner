@@ -70,6 +70,24 @@ export const TileIcon = ({ kind }: { kind: string }) => {
       return (
         <svg viewBox="0 0 48 48" width="52" height="52"><path d="M24 4c3 8 12 12 12 24a12 12 0 0 1-24 0c0-6 3-9 5-12 1 4 3 5 4 5 0-7 3-12 3-17Z" fill="#ff8a1f" /><path d="M24 26c2 3 5 4 5 9a5 5 0 0 1-10 0c0-3 3-5 5-9Z" fill="#ffd34d" /></svg>
       );
+    case "mines":
+      return (
+        <svg viewBox="0 0 48 48" width="52" height="52">{defs}
+          <path d="M6 18 15 8h18l9 10-18 24Z" fill={g} />
+          <path d="M15 8h18l-5 10h-8Z" fill="#e4ffc4" />
+          <path d="M6 18h14l4 24ZM28 18h14L24 42Z" fill="#1d8f3c" opacity=".55" />
+        </svg>
+      );
+    case "plinko":
+      return (
+        <svg viewBox="0 0 48 48" width="52" height="52">{defs}
+          {[0, 1, 2, 3].flatMap((i) => Array.from({ length: i + 2 }, (_, j) => (
+            <circle key={`${i}-${j}`} cx={24 + (j - (i + 1) / 2) * 8} cy={10 + i * 8} r="1.8" fill="#d6e0d8" />
+          )))}
+          {[0, 1, 2, 3, 4].map((k) => <rect key={k} x={24 + (k - 2) * 8 - 3.2} y="40" width="6.4" height="5" rx="1.5" fill={["#ff5a3d", "#ffd34d", "#7dff3a", "#ffd34d", "#ff5a3d"][k]} />)}
+          <circle cx="28" cy="22" r="3.4" fill={g} />
+        </svg>
+      );
     case "live":
       return (
         <svg viewBox="0 0 48 48" width="52" height="52"><path d="M8 16 24 8l16 8v18l-16 8-16-8z" fill="#e2203f" /><path d="M8 16l16 8 16-8M24 24v18" stroke="#9e0f27" strokeWidth="2" fill="none" />{[[16, 14], [24, 17], [32, 14], [14, 28], [19, 33], [30, 31]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.2" fill="#fff" />)}</svg>

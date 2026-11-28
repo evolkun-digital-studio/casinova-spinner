@@ -4,11 +4,13 @@ import "./globals.css";
 import "./sweet-burst.css";
 import "./roulette.css";
 import "./jet-rush.css";
+import "./mines.css";
+import "./plinko.css";
 import "./game-fullscreen.css";
 
 export const metadata: Metadata = {
   title: { default: "Live Roulette | Casinova", template: "%s | Casinova" },
-  description: "Casinova demo casino: live 3D Lucky Roulette, the Sweet Burst candy tumble game and the Jet Rush crash game, with one shared demo wallet.",
+  description: "Casinova demo casino: live 3D Lucky Roulette, the Sweet Burst candy tumble game, the Jet Rush crash game, Mines and Plinko, with one shared demo wallet.",
 };
 
 export const viewport: Viewport = {

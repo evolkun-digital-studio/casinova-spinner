@@ -25,8 +25,16 @@ restart `npm run dev` and reload the browser.
 | `components/AppShell.tsx` | Casinova header (search, live wallet, Deposit button), sidebar, breadcrumbs and chat button. |
 | `components/BettingTable.tsx` | Horizontal board on desktop, vertical board on mobile, with lucky-number tags and winning-cell highlights. |
 | `components/LiveTables.tsx` | "Trending & Live Now" cards with ticking player counts. |
+| `app/games/mines/page.tsx` | Mines page (`/games/mines`). The game lives in `components/mines/`: `MinesGame` (state, rounds, autobet, sounds, settings, recent bets), `MinesControls` (left panel), `MinesGrid` (5×5 board, toasts, win popup, explosion), `MultiplierLadder` and `MinesArt` (SVG gem, bomb, lobby thumbnail). Styles are in `app/mines.css`. |
+| `lib/mines.ts` / `lib/minesSound.ts` | Mines maths (`multiplier = 0.95 × Π (25−i)/(25−M−i)`, rounded to cents), mine placement (Fisher–Yates with `crypto.getRandomValues`) and WebAudio sound effects. |
+| `app/games/plinko/page.tsx` | Plinko page (`/games/plinko`). The game lives in `components/plinko/`: `PlinkoGame` (bets, balls in flight, auto play, history, modals), `PlinkoBoard` (canvas: pegs, balls, buckets, confetti), `PlinkoControls`, `RowsSelector`, `BetHistory` and `PlinkoArt`. Styles are in `app/plinko.css`, which builds on the shared `.mn` game styles in `app/mines.css`. |
+| `lib/plinko/` | `tables.ts`: multiplier tables for 8–16 rows × low/medium/high, plus `rtp()` / `rtpReport()` (all tables 98.4–99%, printed to the console in development). `game.ts`: rolls each ball's left/right path with `crypto.getRandomValues` before it is animated. `sound.ts`: WebAudio peg ticks, landing and big-win sounds. |
+| `components/FeaturedGames.tsx` | "Casinova Originals" lobby cards with a thumbnail and Play button (Mines, Plinko, Roulette, Jet Rush, Sweet Burst). |
 
 ## Hooking up the real backend
+
+- **Plinko:** `rollPath()` in `lib/plinko/game.ts` picks each ball's path in the browser. For real money, get the path from the server; the board animates whatever path it is given.
+- **Mines:** `placeMines()` in `lib/mines.ts` decides the board in the browser. For real money, the server must place the mines and reveal each tile, and the client must never receive the board before the round ends.
 
 - **Result:** in `RouletteGame.tsx` → `startSpin()`, replace `Math.random()` with the result from your game server or websocket. The 3D ball will land on whatever number you set as `target`.
 - **Lucky numbers:** set them from the server in the same place (`luckyRef.current`).

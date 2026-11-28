@@ -15,6 +15,8 @@ const SIDE_LINKS: { label: string; href: string; tag?: string; sub?: boolean }[]
   { label: "Game Shows", href: "#" },
   { label: "Crash Games", href: "#" },
   { label: "Jet Rush", href: "/jet-rush", tag: "NEW", sub: true },
+  { label: "Mines", href: "/games/mines", tag: "NEW" },
+  { label: "Plinko", href: "/games/plinko", tag: "NEW" },
   { label: "Slots", href: "#" },
   { label: "Promotions", href: "#" },
   { label: "VIP Club", href: "#" },

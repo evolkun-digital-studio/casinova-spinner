@@ -1,4 +1,5 @@
 import Crumbs from "@/components/Crumbs";
+import FeaturedGames from "@/components/FeaturedGames";
 import GameTiles from "@/components/GameTiles";
 import RouletteGame from "@/components/RouletteGame";
 import LiveTables from "@/components/LiveTables";
@@ -10,6 +11,8 @@ export default function Home() {
       <RouletteGame />
 
       <GameTiles />
+
+      <FeaturedGames />
 
       <div className="sec-head">
         <h2><span className="red-dot" /> TRENDING &amp; LIVE NOW 🔥</h2>
