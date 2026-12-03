@@ -234,19 +234,29 @@ button:disabled { cursor: not-allowed; }
 
 /* Casinova originals: lobby game cards (Mines, Jet Rush, Sweet Burst) */
 .featured { margin-bottom: 34px; }
-.fg-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
-.fg-card { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; border-radius: 16px; overflow: hidden; background: #0a0f0b; border: 1px solid var(--line-2); transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
-.fg-card:hover { transform: translateY(-4px); border-color: var(--neon); box-shadow: 0 0 22px rgba(125, 255, 58, 0.2); }
-.fg-art { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; background: radial-gradient(circle at 50% 60%, rgba(125, 255, 58, 0.12), transparent 65%), linear-gradient(180deg, #111, #070907); }
-.fg-art > svg { width: 38%; height: auto; filter: drop-shadow(0 0 14px rgba(125, 255, 58, 0.3)); }
-.fg-art { overflow: hidden; }
-.fg-art .mn-thumb { width: min(44%, 150px); }
-.fg-art .pk-thumb { width: min(62%, 210px); height: auto; filter: drop-shadow(0 0 12px rgba(125, 255, 58, 0.2)); }
-.fg-tag { position: absolute; top: 10px; left: 10px; padding: 3px 9px; border-radius: 8px; background: var(--neon-grad); color: #071006; font-size: 11px; font-weight: 900; letter-spacing: 0.08em; }
-.fg-body { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; }
-.fg-body b { display: block; font-size: 17px; }
-.fg-body small { color: var(--muted); font-size: 13px; }
-.fg-play { flex: none; display: inline-grid; place-items: center; height: 38px; padding: 0 20px; font-size: 15px; }
+.fg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.fg-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.fg-icon { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 12px; background: var(--neon-grad); color: #071006; box-shadow: 0 0 16px rgba(125, 255, 58, 0.35); flex: none; }
+.fg-pill { height: 50px; display: flex; align-items: center; padding: 0 18px; border-radius: 12px; background: var(--neon-grad); color: #071006; font-size: 24px; font-weight: 600; letter-spacing: 0; white-space: nowrap; box-shadow: 0 0 16px rgba(125, 255, 58, 0.35); }
+.fg-all { height: 44px; padding: 0 22px; border-radius: 10px; background: var(--neon-grad); color: #071006; font-size: 17px; font-weight: 600; box-shadow: 0 0 14px rgba(125, 255, 58, 0.3); flex: none; transition: filter 0.2s; }
+.fg-all:hover { filter: brightness(1.1); }
+.fg-list { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: 220px; gap: 20px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: #1f2a20 transparent; }
+.fg-list.is-all { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); overflow: visible; }
+.fg-card { display: grid; gap: 10px; scroll-snap-align: start; min-width: 0; }
+.fg-art { position: relative; display: block; aspect-ratio: 5 / 7.9; border-radius: 14px; overflow: hidden; border: 1px solid rgba(125, 255, 58, 0.18); background: #0a0f0b; transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
+.fg-art .cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: transform 0.35s ease; }
+.fg-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 52%, rgba(0, 0, 0, 0.55) 70%, #000 100%); pointer-events: none; }
+.fg-art:hover, .fg-art:focus-visible { border-color: var(--neon); box-shadow: 0 0 0 2px var(--neon), 0 0 22px rgba(125, 255, 58, 0.35); outline: none; }
+.fg-art:hover .cv { transform: scale(1.05); }
+.fg-name { position: absolute; left: 8px; right: 8px; bottom: 34px; z-index: 1; display: grid; justify-items: center; gap: 12px; text-align: center; }
+.fg-name b { font-family: "Archivo Black", "Arial Black", var(--font); font-weight: 900; font-size: 19px; line-height: 1; text-transform: uppercase; letter-spacing: 0.02em; color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8); }
+.fg-name small { font-size: 12px; font-weight: 500; letter-spacing: 0.32em; color: #d9ddd9; }
+.fg-tag { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 3px 9px; border-radius: 8px; background: var(--neon-grad); color: #071006; font-size: 11px; font-weight: 900; letter-spacing: 0.08em; }
+.fg-hover { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: rgba(0, 0, 0, 0.35); opacity: 0; transition: opacity 0.2s; }
+.fg-hover span { padding: 10px 26px; border-radius: 999px; background: var(--neon-grad); color: #071006; font-weight: 800; font-size: 16px; box-shadow: 0 0 20px rgba(125, 255, 58, 0.6); transform: scale(0.9); transition: transform 0.2s; }
+.fg-art:hover .fg-hover, .fg-art:focus-visible .fg-hover { opacity: 1; }
+.fg-art:hover .fg-hover span { transform: scale(1); }
+.fg-players { display: flex; align-items: center; justify-content: center; gap: 6px; height: 32px; border-radius: 8px; border: 1px solid rgba(125, 255, 58, 0.18); background: #070b08; color: var(--neon); font-size: 14px; font-weight: 600; }
 
 .how { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; margin-top: 40px; padding: 26px; border-radius: 18px; background: #0a0f0b; border: 1px solid var(--line-2); }
 .how h3 { font-size: 22px; margin-bottom: 10px; }
@@ -308,7 +318,14 @@ button:disabled { cursor: not-allowed; }
   .rt { font-size: 12px; }
   .tables { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .how { grid-template-columns: 1fr; padding: 18px; }
-  .fg-list { grid-template-columns: 1fr; gap: 12px; }
+  .fg-list { grid-auto-columns: 150px; gap: 12px; }
+  .fg-list.is-all { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fg-icon { width: 40px; height: 40px; }
+  .fg-pill { height: 40px; font-size: 18px; padding: 0 14px; }
+  .fg-all { height: 38px; padding: 0 14px; font-size: 14px; }
+  .fg-name b { font-size: 15px; }
+  .fg-name small { font-size: 10px; }
+  .fg-name { bottom: 22px; gap: 8px; }
   .chat-fab { width: 52px; height: 52px; right: 14px; bottom: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {

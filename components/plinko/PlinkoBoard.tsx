@@ -53,7 +53,7 @@ const CONFETTI_COLORS = ["#7dff3a", "#b6ff5c", "#3dffc0", "#ffd34d", "#ff8a1f", 
 /** Bucket colour: red/orange at the edges → yellow → green/teal in the middle. */
 function bucketHue(k: number, rows: number) {
   const d = Math.abs(k - rows / 2) / (rows / 2);
-  return 150 * (1 - d) ** 1.15;
+  return 48 * (1 - d) ** 1.3; // red edges -> yellow centre
 }
 
 function rand(a: number, b: number) {
@@ -103,7 +103,7 @@ const PlinkoBoard = forwardRef<PlinkoBoardHandle, Props>(function PlinkoBoard({ 
     };
   };
 
-  /** Glowing neon ball, rendered once per radius. */
+  /** Flat red ball, rendered once per radius. */
   const ballSprite = (r: number, dpr: number) => {
     if (sprite.current?.r === r * dpr) return sprite.current.c;
     const pad = r * 2.2;
@@ -112,16 +112,7 @@ const PlinkoBoard = forwardRef<PlinkoBoardHandle, Props>(function PlinkoBoard({ 
     const g = c.getContext("2d")!;
     g.scale(dpr, dpr);
     const m = r + pad;
-    const glow = g.createRadialGradient(m, m, r * 0.4, m, m, m);
-    glow.addColorStop(0, "rgba(125,255,58,0.55)");
-    glow.addColorStop(1, "rgba(125,255,58,0)");
-    g.fillStyle = glow;
-    g.fillRect(0, 0, m * 2, m * 2);
-    const body = g.createRadialGradient(m - r * 0.35, m - r * 0.35, r * 0.1, m, m, r);
-    body.addColorStop(0, "#f4ffe0");
-    body.addColorStop(0.45, "#a6ff4d");
-    body.addColorStop(1, "#2fb83a");
-    g.fillStyle = body;
+    g.fillStyle = "#e5394b"; // flat red ball, no glow
     g.beginPath();
     g.arc(m, m, r, 0, Math.PI * 2);
     g.fill();
@@ -148,15 +139,10 @@ const PlinkoBoard = forwardRef<PlinkoBoardHandle, Props>(function PlinkoBoard({ 
 
     // ---- drop hole ----
     ctx.save();
-    ctx.shadowColor = NEON;
-    ctx.shadowBlur = 14;
-    ctx.strokeStyle = "rgba(125,255,58,0.85)";
-    ctx.lineWidth = 2;
-    ctx.fillStyle = "#040504";
+    ctx.fillStyle = "#e5394b";
     ctx.beginPath();
-    ctx.arc(G.cx, G.holeY, Math.min(G.gap, G.gy) * 0.42, 0, Math.PI * 2);
+    ctx.arc(G.cx, G.holeY, Math.min(G.gap, G.gy) * 0.3, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
     ctx.restore();
 
     // ---- pegs (one batched path per row) ----
@@ -164,7 +150,7 @@ const PlinkoBoard = forwardRef<PlinkoBoardHandle, Props>(function PlinkoBoard({ 
       const a = rowAlpha(i);
       if (a <= 0) continue;
       const y = G.rowY(i) - (1 - a) * G.gy * 0.4;
-      ctx.fillStyle = `rgba(214,224,216,${0.9 * a})`;
+      ctx.fillStyle = `rgba(255,255,255,${0.95 * a})`;
       ctx.beginPath();
       for (let j = 0; j < i + 3; j++) {
         const x = G.cx + (j - (i + 2) / 2) * G.gap;
@@ -176,17 +162,15 @@ const PlinkoBoard = forwardRef<PlinkoBoardHandle, Props>(function PlinkoBoard({ 
     // peg flashes
     if (pegFlash.current.size) {
       ctx.save();
-      ctx.shadowColor = NEON;
       for (const [key, t] of pegFlash.current) {
         const age = now - t;
         if (age > PEG_FLASH_MS) { pegFlash.current.delete(key); continue; }
         busy = true;
         const [i, j] = key.split(":").map(Number);
         const k = 1 - age / PEG_FLASH_MS;
-        ctx.shadowBlur = 12 * k;
-        ctx.fillStyle = `rgba(160,255,90,${0.4 + 0.6 * k})`;
+        ctx.fillStyle = `rgba(255,255,255,${0.25 * k})`;
         ctx.beginPath();
-        ctx.arc(G.cx + (j - (i + 2) / 2) * G.gap, G.rowY(i), G.pegR * (1 + 0.9 * k), 0, Math.PI * 2);
+        ctx.arc(G.cx + (j - (i + 2) / 2) * G.gap, G.rowY(i), G.pegR * (1 + 1.6 * k), 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
@@ -208,15 +192,8 @@ const PlinkoBoard = forwardRef<PlinkoBoardHandle, Props>(function PlinkoBoard({ 
       const hue = bucketHue(k, n);
       ctx.save();
       ctx.globalAlpha = a;
-      if (bounce || flash) {
-        ctx.shadowColor = `hsl(${hue} 95% 55%)`;
-        ctx.shadowBlur = 18 * Math.max(bounce, flash);
-      }
-      const grad = ctx.createLinearGradient(0, y, 0, y + G.bucketH);
-      grad.addColorStop(0, `hsl(${hue} 95% ${62 + bounce * 12}%)`);
-      grad.addColorStop(1, `hsl(${hue} 85% ${42 + bounce * 10}%)`);
-      ctx.fillStyle = grad;
-      roundRect(ctx, x, y, G.bucketW, G.bucketH, Math.min(6, G.bucketW * 0.22));
+      ctx.fillStyle = `hsl(${hue} 92% ${50 + bounce * 10}%)`;
+      roundRect(ctx, x, y, G.bucketW, G.bucketH, Math.min(3, G.bucketW * 0.12));
       ctx.fill();
       if (flash) {
         ctx.fillStyle = `rgba(255,255,255,${0.45 * flash})`;
@@ -229,7 +206,7 @@ const PlinkoBoard = forwardRef<PlinkoBoardHandle, Props>(function PlinkoBoard({ 
       const tw = ctx.measureText(text).width;
       const fs = tw > G.bucketW - 3 ? Math.max(6, (fontBase * (G.bucketW - 3)) / tw) : fontBase;
       ctx.font = `800 ${fs}px Outfit, system-ui, sans-serif`;
-      ctx.fillStyle = "#0b0f0b";
+      ctx.fillStyle = "#1a0d06";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(text, x + G.bucketW / 2, y + G.bucketH / 2 + 0.5);
