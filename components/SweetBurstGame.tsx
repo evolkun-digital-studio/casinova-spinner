@@ -1,5 +1,6 @@
 "use client";
 
+import { getAlwaysWin } from "@/lib/alwaysWin";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AnimatedNumber from "./AnimatedNumber";
 import { GameFullscreenLayout, GameFullscreenToggle } from "./GameFullscreenLayout";
@@ -254,7 +255,9 @@ export default function SweetBurstGame() {
     setSpinWin(0);
     setStatus("Good luck!");
 
-    const res = playSpin(Math.random, ids.current);
+    let res = playSpin(Math.random, ids.current);
+    // "Always win" test mode: redraw until the spin pays more than the bet
+    for (let k = 0; getAlwaysWin() && res.totalX <= 1 && k < 5000; k++) res = playSpin(Math.random, ids.current);
     const total = Math.round(res.totalX * stake * 100) / 100;
     pending.current = total;
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { getAlwaysWin } from "@/lib/alwaysWin";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Settings, Volume2, VolumeX, X } from "lucide-react";
@@ -207,6 +208,16 @@ export default function MinesGame() {
 
   /** Opens tile i in round r. Returns the updated round. */
   const open = useCallback((r: MinesRound, i: number): MinesRound => {
+    if (r.board[i] && getAlwaysWin()) {
+      // "Always win" test mode: move this mine to another unopened safe tile
+      const j = r.board.findIndex((m, k) => !m && k !== i && !r.opened.includes(k));
+      if (j >= 0) {
+        const board = [...r.board];
+        board[i] = false;
+        board[j] = true;
+        r = { ...r, board };
+      }
+    }
     if (r.board[i]) {
       const lost: MinesRound = { ...r, status: "lost", hit: i };
       setR(lost);

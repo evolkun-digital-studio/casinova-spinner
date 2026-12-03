@@ -1,3 +1,4 @@
+import GameSettings from "@/components/GameSettings";
 import type { Metadata } from "next";
 import GameTiles from "@/components/GameTiles";
 import LiveTables from "@/components/LiveTables";
@@ -12,6 +13,7 @@ export default function MinesPage() {
   return (
     <>
       <MinesGame />
+      <GameSettings />
 
       <GameTiles />
 

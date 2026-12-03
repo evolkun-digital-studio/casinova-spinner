@@ -20,6 +20,17 @@ export function rollPath(rows: number): PlinkoDrop {
   return { path, bucket: path.filter(Boolean).length };
 }
 
+/**
+ * Test mode ("Always win"): re-roll the fair path until it lands in a bucket that pays more
+ * than the bet. Among winning buckets the odds stay proportional to the fair ones.
+ */
+export function rollWinningPath(rows: number, mults: number[]): PlinkoDrop {
+  for (;;) {
+    const d = rollPath(rows);
+    if (mults[d.bucket] > 1) return d;
+  }
+}
+
 /** Sample a bucket without a path (used for the simulated "All Bets" feed). */
 export const rollBucket = (rows: number) => rollPath(rows).bucket;
 

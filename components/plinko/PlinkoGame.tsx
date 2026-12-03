@@ -6,7 +6,8 @@ import { ArrowLeft, CircleHelp, Settings, Volume2, VolumeX, X } from "lucide-rea
 import AnimatedNumber from "../AnimatedNumber";
 import { GameFullscreenLayout, GameFullscreenToggle } from "../GameFullscreenLayout";
 import { niceRound, shortAmount, useWallet } from "../Wallet";
-import { BIG_WIN, rollBucket, rollPath } from "@/lib/plinko/game";
+import { getAlwaysWin, setAlwaysWin, useAlwaysWin } from "@/lib/alwaysWin";
+import { BIG_WIN, rollBucket, rollPath, rollWinningPath } from "@/lib/plinko/game";
 import { playBigWin, playLand, playTick } from "@/lib/plinko/sound";
 import { MAX_ROWS, MIN_ROWS, RISKS, fmtX, rtp, rtpReport, table, type Risk } from "@/lib/plinko/tables";
 import BetHistory, { type PlinkoBet } from "./BetHistory";
@@ -64,6 +65,7 @@ export default function PlinkoGame() {
   const prefsRef = useRef(prefs);
   prefsRef.current = prefs;
   const prefsLoaded = useRef(false);
+  const alwaysWin = useAlwaysWin();
   useEffect(() => {
     try {
       const p = JSON.parse(localStorage.getItem(PREFS_KEY) ?? "null");
@@ -177,8 +179,10 @@ export default function PlinkoGame() {
       return false;
     }
     const { rows: n, risk: r } = setup.current;
-    const { path, bucket } = rollPath(n); // outcome decided here, before any animation
-    const mult = table(n, r)[bucket];
+    const mults = table(n, r);
+    // outcome decided here, before any animation ("Always win" test mode only picks winning buckets)
+    const { path, bucket } = getAlwaysWin() ? rollWinningPath(n, mults) : rollPath(n);
+    const mult = mults[bucket];
     const payout = Math.round(stake * mult * 1e6) / 1e6;
     const id = ++ballId.current;
     pending.current.set(id, { stake, mult, payout, auto: isAuto });
@@ -382,6 +386,14 @@ export default function PlinkoGame() {
         )}
         {modal === "settings" && (
           <Modal title="Settings" onClose={() => setModal(null)}>
+            <div className="mn-set-row">
+              <span id="pk-aw-l">
+                Always win <small className="pk-set-note">Test mode: every round pays more than the bet, in all games</small>
+              </span>
+              <button type="button" role="switch" aria-checked={alwaysWin} aria-labelledby="pk-aw-l"
+                className={`pk-switch ${alwaysWin ? "on" : ""}`}
+                onClick={() => setAlwaysWin(!alwaysWin)}><i /></button>
+            </div>
             <div className="mn-set-row">
               <span id="pk-bs-l">Ball speed</span>
               <div className="mn-seg" role="radiogroup" aria-labelledby="pk-bs-l">

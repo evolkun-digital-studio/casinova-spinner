@@ -155,3 +155,6 @@
   .pk-side[open] > summary { margin-bottom: 8px; }
   .pk-hist { min-height: 0; max-height: 420px; }
 }
+
+/* ---------- "Always win" test-mode switch + badge ---------- */
+.pk-set-note { display: block; color: var(--mn-muted); font-size: 12px; font-weight: 500; margin-top: 2px; }

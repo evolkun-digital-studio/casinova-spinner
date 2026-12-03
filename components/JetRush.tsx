@@ -1,5 +1,6 @@
 "use client";
 
+import { getAlwaysWin } from "@/lib/alwaysWin";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import JetPlane, { PropLoader } from "./JetPlane";
 import { GameFullscreenLayout, GameFullscreenToggle } from "./GameFullscreenLayout";
@@ -220,7 +221,12 @@ export default function JetRush() {
   const startWaiting = useCallback(
     async (now: number) => {
       const e = eng.current;
-      const r = newRound();
+      let r = newRound();
+      if (getAlwaysWin()) {
+        // "Always win" test mode: redraw until the jet flies past 10x and every auto cash-out target
+        const need = Math.max(10, ...cfgRef.current.map((c) => (c.autoCash ? c.autoCashAt + 0.01 : 0)));
+        for (let k = 0; k < 50_000 && r.crash < need; k++) r = newRound();
+      }
       const rd: Round = { ...r, id: ++e.seq, hash: "", at: Date.now() };
       e.phase = "waiting";
       e.start = now;

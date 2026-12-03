@@ -1,5 +1,6 @@
 "use client";
 
+import { getAlwaysWin } from "@/lib/alwaysWin";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import BettingTable from "./BettingTable";
@@ -196,7 +197,7 @@ export default function RouletteGame() {
 
     const startSpin = () => {
       // fair uniform draw unless the demo boost is on (see lib/config.ts)
-      const target = pickTarget(betsRef.current, DEMO_WIN_RATE);
+      const target = pickTarget(betsRef.current, getAlwaysWin() ? 1 : DEMO_WIN_RATE);
       spinRef.current = { from: lastNum.current, target, start: performance.now(), dur: SPIN_MS };
       phaseRef.current = "spinning";
       phaseEnd.current = Date.now() + SPIN_MS;

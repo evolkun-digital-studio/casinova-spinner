@@ -1,3 +1,4 @@
+import GameSettings from "@/components/GameSettings";
 import type { Metadata } from "next";
 import Crumbs from "@/components/Crumbs";
 import GameTiles from "@/components/GameTiles";
@@ -14,6 +15,7 @@ export default function JetRushPage() {
     <>
       <Crumbs items={[{ label: "casino", href: "/" }, { label: "crash games", href: "#" }, { label: "jet rush" }]} />
       <JetRush />
+      <GameSettings />
 
       <GameTiles />
 

@@ -1,3 +1,4 @@
+import GameSettings from "@/components/GameSettings";
 import Crumbs from "@/components/Crumbs";
 import FeaturedGames from "@/components/FeaturedGames";
 import GameTiles from "@/components/GameTiles";
@@ -9,6 +10,7 @@ export default function Home() {
     <>
       <Crumbs items={[{ label: "casino", href: "/" }, { label: "live casino", href: "#" }, { label: "roulette" }]} />
       <RouletteGame />
+      <GameSettings />
 
       <GameTiles />
 
